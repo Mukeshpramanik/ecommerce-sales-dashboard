@@ -1,0 +1,136 @@
+// ============================================================================
+// Power BI DAX Measures — E-Commerce Sales Analysis Dashboard (Indian Retail)
+// Table Name: Transactions (imported from PowerBI/ecommerce_sales.xlsx)
+// Calendar Table: DimDate (marked as Date Table, linked on DimDate[Date] -> Transactions[Order Date])
+// Business Rules:
+//   - Exclude 'Cancelled' and 'Returned' orders from Revenue, Profit, Valid Orders, and AOV.
+//   - Always use DISTINCTCOUNT(Transactions[Order ID]) for order counts.
+//   - Currency formatted in Indian Rupees (₹).
+// ============================================================================
+
+// --- 1. Core Revenue, Cost & Profit Measures ---
+
+Total Revenue =
+CALCULATE(
+    SUM(Transactions[Revenue]),
+    NOT(Transactions[Order Status] IN {"Cancelled", "Returned"})
+)
+
+Total Cost =
+CALCULATE(
+    SUM(Transactions[Cost]),
+    NOT(Transactions[Order Status] IN {"Cancelled", "Returned"})
+)
+
+Total Profit =
+CALCULATE(
+    SUM(Transactions[Profit]),
+    NOT(Transactions[Order Status] IN {"Cancelled", "Returned"})
+)
+
+Profit Margin % =
+DIVIDE([Total Profit], [Total Revenue], 0)
+
+// --- 2. Order & Customer Volume Measures ---
+
+Total Valid Orders =
+CALCULATE(
+    DISTINCTCOUNT(Transactions[Order ID]),
+    NOT(Transactions[Order Status] IN {"Cancelled", "Returned"})
+)
+
+Total Placed Orders =
+DISTINCTCOUNT(Transactions[Order ID])
+
+Total Active Customers =
+CALCULATE(
+    DISTINCTCOUNT(Transactions[Customer ID]),
+    NOT(Transactions[Order Status] IN {"Cancelled", "Returned"})
+)
+
+Total Units Sold =
+CALCULATE(
+    SUM(Transactions[Quantity]),
+    NOT(Transactions[Order Status] IN {"Cancelled", "Returned"})
+)
+
+Average Order Value (AOV) =
+DIVIDE([Total Revenue], [Total Valid Orders], 0)
+
+// --- 3. Time Intelligence: Monthly & Yearly Growth ---
+
+Previous Month Revenue =
+CALCULATE(
+    [Total Revenue],
+    DATEADD(DimDate[Date], -1, MONTH)
+)
+
+Monthly Revenue Growth % (MoM) =
+VAR CurrentRev = [Total Revenue]
+VAR PrevRev = [Previous Month Revenue]
+RETURN
+    IF(
+        NOT(ISBLANK(PrevRev)) && PrevRev <> 0,
+        DIVIDE(CurrentRev - PrevRev, PrevRev, 0),
+        BLANK()
+    )
+
+Previous Year Revenue =
+CALCULATE(
+    [Total Revenue],
+    SAMEPERIODLASTYEAR(DimDate[Date])
+)
+
+Yearly Revenue Growth % (YoY) =
+VAR CurrentRev = [Total Revenue]
+VAR PrevYearRev = [Previous Year Revenue]
+RETURN
+    IF(
+        NOT(ISBLANK(PrevYearRev)) && PrevYearRev <> 0,
+        DIVIDE(CurrentRev - PrevYearRev, PrevYearRev, 0),
+        BLANK()
+    )
+
+Previous Year Profit =
+CALCULATE(
+    [Total Profit],
+    SAMEPERIODLASTYEAR(DimDate[Date])
+)
+
+Yearly Profit Growth % (YoY) =
+VAR CurrentProf = [Total Profit]
+VAR PrevYearProf = [Previous Year Profit]
+RETURN
+    IF(
+        NOT(ISBLANK(PrevYearProf)) && PrevYearProf <> 0,
+        DIVIDE(CurrentProf - PrevYearProf, PrevYearProf, 0),
+        BLANK()
+    )
+
+// --- 4. Fulfillment Quality: Cancellation & Return Rates ---
+
+Cancelled Orders =
+CALCULATE(
+    DISTINCTCOUNT(Transactions[Order ID]),
+    Transactions[Order Status] = "Cancelled"
+)
+
+Returned Orders =
+CALCULATE(
+    DISTINCTCOUNT(Transactions[Order ID]),
+    Transactions[Order Status] = "Returned"
+)
+
+Cancellation Rate % =
+DIVIDE([Cancelled Orders], [Total Placed Orders], 0)
+
+Return Rate % =
+DIVIDE([Returned Orders], [Total Placed Orders], 0)
+
+// --- 5. Customer Repeat & CLV Measures ---
+
+Average Customer LTV =
+DIVIDE([Total Revenue], [Total Active Customers], 0)
+
+Orders per Customer =
+DIVIDE([Total Valid Orders], [Total Active Customers], 0)

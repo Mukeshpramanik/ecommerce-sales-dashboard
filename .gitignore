@@ -1,0 +1,25 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+.vercel
+
+# Environment & Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# OS & Editor Temp Files
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*.swp
+
+# Logs
+*.log
+npm-debug.log*
+
+# Python Cache
+__pycache__/
+*.pyc
