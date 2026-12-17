@@ -1,60 +1,46 @@
 # E-Commerce Sales Analysis Dashboard (Indian Retail BI)
 
-A full-stack, portfolio-ready Business Intelligence solution analyzing **12,293 transaction line items across 9,300 Indian e-commerce orders (2024–2025)**. Built with **React.js, Vite, Tailwind CSS, Recharts, SQLite, Excel, and Power BI**, and engineered for zero-cost static deployment on **Vercel's Hobby plan** with 100% SQL-verified metrics.
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_Dashboard-0D9488?style=for-the-badge&logo=vercel&logoColor=white)](https://ecommerce-sales-dashboard-theta.vercel.app/)
+[![React](https://img.shields.io/badge/React-18-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-0F172A?style=for-the-badge&logo=tailwindcss&logoColor=38BDF8)](https://tailwindcss.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-3-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+
+> **Live Application:** [https://ecommerce-sales-dashboard-theta.vercel.app/](https://ecommerce-sales-dashboard-theta.vercel.app/)
 
 ---
 
-## Table of Contents
-1. [Business Problems Addressed](#business-problems-addressed)
-2. [Tech Stack & Architecture](#tech-stack--architecture)
-3. [Dataset & Business Rules](#dataset--business-rules)
-4. [SQL Analysis & Verified Metrics](#sql-analysis--verified-metrics)
-5. [Key Business Insights](#key-business-insights)
-6. [Dashboard Features](#dashboard-features)
-7. [Power BI Integration](#power-bi-integration)
-8. [Local Setup & Verification](#local-setup--verification)
-9. [Vercel Hobby Deployment](#vercel-hobby-deployment)
-10. [Screenshots](#screenshots)
+## Project Overview
+A full-stack, portfolio-ready **Historical Indian E-Commerce Sales Analysis Dashboard (2024–2025)** engineered to mirror enterprise Business Intelligence workflows. The platform analyzes **12,293 transaction line items across 9,300 distinct orders**, combining SQL-verified data modeling, interactive React + Recharts analytics, automated dynamic Business Insights, an Excel dataset, and companion Microsoft Power BI assets.
+
+Designed specifically for **zero-cost static deployment on Vercel's Hobby plan** without paid backends or paid APIs, all dashboard KPIs, charts, insights, and transaction tables recalculate dynamically in the browser from SQL-derived JSON (`public/data/transactions.json`) with **100% numeric parity** against SQLite (`npm run verify:sql`).
 
 ---
 
-## Business Problems Addressed
-Indian e-commerce operators face tight unit economics across high-ticket electronics, high-margin lifestyle categories, promotional festive spikes, and Cash-on-Delivery (COD) return/cancellation leakage. This project answers:
-- **Revenue vs. Profitability**: Which categories drive top-line GMV versus net gross margin?
-- **Seasonality & Growth Velocity**: How did 2025 perform YoY against 2024, and what is the October Diwali/festive surge impact?
-- **Payment Rail Risk**: How does **UPI** adoption compare against **Cash on Delivery (COD)** cancellation and return rates?
-- **Customer Retention & CLV**: What share of revenue comes from repeat, loyal, and VIP buyers versus one-time shoppers?
-- **Regional Footprint**: How do North, West, South, East, and Central India compare across order volume, AOV, and profitability?
+## Dashboard Screenshots
+
+### Executive Overview (Light Mode)
+![Executive Overview Dashboard](docs/screenshots/overview-light.png)
+
+> Interactive views include **Executive Overview**, **Sales Analytics**, **Product Analysis**, **Customer Analysis**, and **Regional Analysis**, all supporting Light/Dark mode, responsive mobile drawer navigation, global cross-filtering, and CSV export.
 
 ---
 
-## Tech Stack & Architecture
+## Dataset Description (Synthetic Data)
+This project uses a **100% synthetic Indian e-commerce dataset** generated deterministically via [`scripts/generate_data.py`](scripts/generate_data.py) (`SEED = 42`). It contains **no real customer PII, real payment data, or proprietary company records**.
 
-| Layer | Technology |
-| :--- | :--- |
-| **Frontend** | React 18, Vite 6, Tailwind CSS 3, Recharts, Lucide React |
-| **Database & SQL** | SQLite 3 (`data/ecommerce_sales.db`), SQL (`sql/schema.sql`, `sql/analysis.sql`) |
-| **Data Generation** | Python 3 + `openpyxl` (`scripts/generate_data.py`) |
-| **BI & Spreadsheets** | Microsoft Power BI (`PowerBI/`), Excel `.xlsx` (`data/ecommerce_sales.xlsx`) |
-| **Deployment** | Static SPA + SQL-derived JSON (`public/data/transactions.json`) for **Vercel Hobby** |
-
-### Why Preprocessed Static JSON?
-Instead of requiring a paid cloud database or serverless SQL runtime, `scripts/generate_data.py` populates SQLite and exports a compact SQL-backed JSON file (`public/data/transactions.json`). Client-side aggregations (`src/utils/analytics.js`) are verified against SQLite (`scripts/verify_parity.mjs`) to ensure **100% numeric parity** while enabling instant cross-filtering on Vercel's free Hobby tier.
-
----
-
-## Dataset & Business Rules
-- **Volume**: **12,293** line-item rows across **9,300** distinct orders (**2,846** active customers) from `2024-01-01` to `2025-12-31`.
-- **Columns (17)**: `Order ID`, `Order Date`, `Customer ID`, `Product Name`, `Category`, `Subcategory`, `State`, `City`, `Region`, `Quantity`, `Unit Price`, `Discount`, `Revenue`, `Cost`, `Profit`, `Payment Method`, `Order Status`.
-- **Core Business Rules**:
-  1. **Cancelled and Returned orders are excluded** from Total Revenue, Total Profit, Valid Orders, AOV, and Active Customers.
-  2. **Order counts always use `COUNT(DISTINCT order_id)`** (avoiding line-item double counting on multi-SKU baskets).
-  3. **All currency is formatted in Indian Rupees (`₹`)** using the Indian numbering system (Lakhs / Crores).
+- **Time Span**: `2024-01-01` to `2025-12-31` (24 full months with Indian festive Q4 seasonality)
+- **Scale**: **12,293** line-item transactions across **9,300** distinct orders and **2,846** active buyers
+- **Catalog & Geography**: **48** realistic SKUs across **6** categories (`Electronics`, `Fashion`, `Home & Kitchen`, `Beauty & Personal Care`, `Sports & Fitness`, `Books & Stationery`), spanning **17** Indian states/UTs and **31** metro & tier-2 cities across **5** macro-regions (`North`, `West`, `South`, `East`, `Central`)
+- **Columns (17)**: `Order ID`, `Order Date`, `Customer ID`, `Product Name`, `Category`, `Subcategory`, `State`, `City`, `Region`, `Quantity`, `Unit Price`, `Discount`, `Revenue`, `Cost`, `Profit`, `Payment Method`, `Order Status`
+- **Accounting & BI Rules**:
+  1. **Cancelled (`7.09%`) and Returned (`4.43%`) orders are excluded** from Total Revenue, Total Profit, Valid Orders, AOV, and Active Customers.
+  2. **Order counts always use `COUNT(DISTINCT order_id)`** to avoid line-item double counting on multi-SKU baskets.
+  3. **All monetary values are formatted in Indian Rupees (`₹`)** using Indian Lakhs/Crores notation.
 
 ---
 
-## SQL Analysis & Verified Metrics
-All queries live in [`sql/analysis.sql`](sql/analysis.sql) and run directly against [`data/ecommerce_sales.db`](data/ecommerce_sales.db):
+## SQL Analysis
+All analytical queries live in [`sql/analysis.sql`](sql/analysis.sql) and run directly against [`data/ecommerce_sales.db`](data/ecommerce_sales.db) (schema in [`sql/schema.sql`](sql/schema.sql)):
 
 | Metric | SQLite Verified Value |
 | :--- | :--- |
@@ -72,77 +58,77 @@ Queries included in `sql/analysis.sql`:
 2. Monthly revenue trends & AOV
 3. Month-over-Month (MoM) growth using `LAG()` window functions
 4. Year-over-Year (YoY) annual and same-month comparison (`2024` vs `2025`)
-5. Top 10 best-selling SKUs
+5. Top 10 best-selling products
 6. Macro-region & state-level sales breakdown
-7. Category-wise profitability & discount averages
-8. Average Order Value by payment rail
-9. Customer frequency segmentation (One-Time, Repeat, Loyal, VIP)
+7. Category-wise profitability & average discount rates
+8. Average Order Value across payment methods
+9. Customer purchase frequency segmentation (`One-Time`, `Repeat`, `Loyal`, `VIP`)
 10. Overall & payment-method cancellation/return rates
 
 ---
 
-## Key Business Insights
-1. **Electronics Drives GMV; Fashion & Beauty Drive Margins**: Electronics generates **64.22%** of revenue (`₹3.43 Cr`) at an **11.82%** margin, whereas **Fashion** (**43.11%** margin) and **Beauty & Personal Care** (**45.57%** margin) punch far above their revenue weight in net profit contribution (`₹47.12 L` combined profit).
-2. **Festive Q4 Surge**: October (Diwali/Festive peak) is the strongest month in both years—reaching `₹33.25 L` in Oct 2024 and surging **+39.3%** YoY to `₹46.32 L` in Oct 2025.
-3. **UPI Leads Checkout; COD Drives Leakage**: **UPI** accounts for **45.58%** of valid orders (`3,751` orders) with a **6.72%** cancellation rate, whereas **Cash on Delivery (COD)** suffers a **9.80%** cancellation rate and **5.85%** return rate.
-4. **Pareto Retention Effect**: Customers with 2+ orders (**66.97%** of active buyers) generate **88.28%** of total revenue; **VIP buyers (7+ orders, 7.66%)** alone contribute **27.09%** (`₹1.45 Cr`) of total revenue.
-5. **Tri-Zone Dominance**: **North** (`29.57%`), **West** (`28.23%`), and **South** (`28.15%`) account for **85.95%** of revenue, led by Maharashtra (`₹1.05 Cr`), Karnataka (`₹60.28 L`), and Delhi (`₹45.54 L`).
+## Business Insights
+The dashboard features a **dynamic Business Insights & Recommendations engine** (`src/components/BusinessInsights.jsx`) that automatically recalculates insights for any active filter combination. Across the full 2024–2025 dataset:
+
+1. **Margin vs. Volume Mix**: **Electronics** generates **64.22%** of revenue (`₹3.43 Cr`) at an **11.82%** gross margin, whereas **Beauty & Personal Care** (**45.57%** margin) and **Fashion** (**43.11%** margin) deliver outsized profitability. *Recommendation*: Bundle high-margin lifestyle add-ons with Electronics checkouts to lift blended net margin.
+2. **Festive Q4 Seasonality**: October (Diwali/Festive sale peak) is the highest-revenue month in both years—reaching `₹33.25 L` in Oct 2024 and surging to `₹46.32 L` in Oct 2025 (+84% above monthly average). *Recommendation*: Pre-position fast-moving inventory 4–6 weeks ahead of Q4.
+3. **UPI Dominance vs. COD Leakage**: **UPI** handles **45.58%** of valid orders (`3,751` orders) with a **6.72%** cancellation rate, while **Cash on Delivery (COD)** suffers a **9.80%** cancellation rate and **5.85%** return rate. *Recommendation*: Incentivize prepaid/UPI checkout and enforce OTP confirmation for high-value COD orders.
+4. **Pareto Retention Effect**: Repeat buyers (**66.97%** of active customers) drive **88.28%** of revenue, and **4+ order Loyal/VIP cohorts** (**24.84%** of buyers) generate **55.80%** (`₹2.98 Cr`) of total revenue. *Recommendation*: Trigger 14-day post-delivery win-back offers for 1-time buyers.
+5. **Regional Concentration**: **North** (`29.57%`), **West** (`28.23%`), and **South** (`28.15%`) contribute **85.95%** of revenue, led by Maharashtra (`₹1.05 Cr`), Karnataka (`₹60.28 L`), and Delhi (`₹45.54 L`).
 
 ---
 
-## Dashboard Features
-- **5 Analytical Pages**: Overview, Sales Analytics, Product Analysis, Customer Analysis, Regional Analysis
-- **7 Dynamic KPI Cards**: Total Revenue, Total Profit, Total Orders, Average Order Value, Total Customers, Profit Margin, Monthly Growth
-- **Interactive Visualizations**: Monthly Revenue & Profit Area Chart, Category Donut Chart, Regional Sales Bar Chart, Top 10 Products Bar Chart, Payment Distribution & Cancel Rate Combo Chart, Revenue vs Profit & Margin Chart, 2024 vs 2025 YoY Overlay, MoM Velocity Chart
-- **Full Filtering & Export**: Year filter, Date Range picker, Region filter, Category filter, Instant Global Search, Reset Filters, Column-sortable Paginated Transaction Table, One-click CSV Export
-- **UI/UX**: Navy sidebar, crisp white cards, teal accents, Light & Dark Mode toggle, responsive mobile navigation
+## Technology Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 18, Vite 6, Tailwind CSS 3, Recharts, Lucide React |
+| **Database & SQL** | SQLite 3, SQL (`sql/schema.sql`, `sql/analysis.sql`) |
+| **Data & Spreadsheets** | Python 3, `openpyxl`, Excel `.xlsx`, CSV, Static JSON |
+| **BI Reporting** | Microsoft Power BI (`PowerBI/DAX_Measures.txt`, `theme.json`, `Data_Model.md`) |
+| **Hosting** | Vercel Hobby (static SPA + [`vercel.json`](vercel.json)) |
 
 ---
 
-## Power BI Integration
-The [`PowerBI/`](PowerBI) directory contains everything needed to build the companion Power BI report:
-- [`PowerBI/ecommerce_sales.xlsx`](PowerBI/ecommerce_sales.xlsx) — Formatted Excel workbook with `Transactions` and `Data_Dictionary` sheets
-- [`PowerBI/DAX_Measures.txt`](PowerBI/DAX_Measures.txt) — Complete DAX measures for Revenue, Profit, AOV, MoM Growth, YoY Growth, Cancellation/Return rates, and CLV
-- [`PowerBI/theme.json`](PowerBI/theme.json) — Navy & Teal Power BI JSON theme
-- [`PowerBI/Data_Model.md`](PowerBI/Data_Model.md) — Star Schema & `DimDate` cardinality specification
-- [`PowerBI/PowerBI_Setup.md`](PowerBI/PowerBI_Setup.md) — Step-by-step import & setup instructions
-- [`PowerBI/Dashboard_Layout.md`](PowerBI/Dashboard_Layout.md) — Multi-page visual layout blueprint
+## Installation Instructions
 
----
+### Prerequisites
+- Node.js `>= 18` and npm
+- Python 3 + `sqlite3` (only needed if regenerating data or re-running SQL checks)
 
-## Local Setup & Verification
-
+### Local Setup
 ```bash
-# 1. Install dependencies
+# 1. Clone the repository
+git clone https://github.com/Mukeshpramanik/ecommerce-sales-dashboard.git
+cd ecommerce-sales-dashboard
+
+# 2. Install frontend dependencies
 npm install
 
-# 2. (Optional) Regenerate synthetic dataset, SQLite DB, Excel, and JSON
-python3 scripts/generate_data.py
+# 3. Run the development server
+npm run dev
+```
 
-# 3. Run SQLite analysis queries
-sqlite3 -header -column data/ecommerce_sales.db < sql/analysis.sql
+### Verification & Optional Data Pipeline Commands
+```bash
+# Build production bundle
+npm run build
 
-# 4. Verify 100% numeric parity between JS analytics engine and SQLite
+# Verify 100% numeric parity between JS analytics engine and SQLite
 npm run verify:sql
 
-# 5. Start local development server
-npm run dev
+# Run SQLite analysis queries directly
+sqlite3 -header -column data/ecommerce_sales.db < sql/analysis.sql
 
-# 6. Build production bundle
-npm run build
+# (Optional) Regenerate synthetic dataset, SQLite DB, Excel, and JSON
+python3 scripts/generate_data.py
 ```
 
 ---
 
-## Vercel Hobby Deployment
-This project requires **zero backend servers or paid APIs**:
-1. Push this repository to GitHub.
-2. Import the repository in [Vercel](https://vercel.com) (Hobby free plan).
-3. Keep default Vite settings (`Build Command: npm run build`, `Output Directory: dist`).
-4. [`vercel.json`](vercel.json) handles SPA routing and caching for `/data/transactions.json`.
-
----
-
-## Screenshots
-### Executive Overview (Light Mode)
-![Executive Overview Dashboard](docs/screenshots/overview-light.png)
+## Power BI Integration
+Ready-to-use Power BI files are stored in [`PowerBI/`](PowerBI):
+- [`PowerBI/ecommerce_sales.xlsx`](PowerBI/ecommerce_sales.xlsx) — Excel dataset (`Transactions` + `Data_Dictionary`)
+- [`PowerBI/DAX_Measures.txt`](PowerBI/DAX_Measures.txt) — DAX measures for Revenue, Profit, AOV, MoM Growth, YoY Growth, Cancel/Return Rates, and CLV
+- [`PowerBI/theme.json`](PowerBI/theme.json) — Navy & Teal Power BI JSON theme
+- [`PowerBI/Data_Model.md`](PowerBI/Data_Model.md), [`PowerBI/PowerBI_Setup.md`](PowerBI/PowerBI_Setup.md), and [`PowerBI/Dashboard_Layout.md`](PowerBI/Dashboard_Layout.md)

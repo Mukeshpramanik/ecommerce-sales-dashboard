@@ -69,6 +69,7 @@ export function MonthlyRevenueAreaChart({ data, darkMode }) {
               dataKey="yearMonth"
               tickFormatter={formatMonthLabel}
               tick={{ fill: axisTick, fontSize: 11 }}
+              minTickGap={24}
               axisLine={false}
               tickLine={false}
             />
@@ -244,8 +245,8 @@ export function TopProductsBarChart({ data, darkMode, limit = 10 }) {
             <YAxis
               type="category"
               dataKey="shortName"
-              width={165}
-              tick={{ fill: axisTick, fontSize: 11 }}
+              width={136}
+              tick={{ fill: axisTick, fontSize: 10.5 }}
               axisLine={false}
               tickLine={false}
             />

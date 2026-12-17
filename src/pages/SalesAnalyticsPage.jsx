@@ -153,6 +153,7 @@ export default function SalesAnalyticsPage({ analytics, darkMode }) {
                   dataKey="yearMonth"
                   tickFormatter={formatMonthLabel}
                   tick={{ fill: axisTick, fontSize: 11 }}
+                  minTickGap={20}
                   axisLine={false}
                   tickLine={false}
                 />

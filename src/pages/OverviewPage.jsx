@@ -9,6 +9,7 @@ import {
   Activity,
 } from 'lucide-react'
 import KPICard from '../components/KPICard'
+import BusinessInsights from '../components/BusinessInsights'
 import TransactionTable from '../components/TransactionTable'
 import {
   MonthlyRevenueAreaChart,
@@ -26,7 +27,7 @@ export default function OverviewPage({ analytics, filteredRows, darkMode, onExpo
   return (
     <div className="space-y-6">
       {/* 7 Executive KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 min-[1380px]:grid-cols-7">
         <KPICard
           title="Total Revenue"
           value={formatINRCompact(kpis.totalRevenue)}
@@ -94,13 +95,16 @@ export default function OverviewPage({ analytics, filteredRows, darkMode, onExpo
 
       {/* Primary Charts Row */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <div className="xl:col-span-2">
+        <div className="min-w-0 xl:col-span-2">
           <MonthlyRevenueAreaChart data={analytics.monthlyTrends} darkMode={darkMode} />
         </div>
-        <div>
+        <div className="min-w-0">
           <CategoryDonutChart data={analytics.categoryBreakdown} />
         </div>
       </div>
+
+      {/* Dynamic Business Insights & Recommendations */}
+      <BusinessInsights analytics={analytics} />
 
       {/* Secondary Charts Row */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

@@ -4,7 +4,7 @@ import { Menu, Moon, Sun, Download } from 'lucide-react'
 const PAGE_TITLES = {
   overview: {
     title: 'Executive Overview',
-    subtitle: 'Real-time Indian e-commerce performance across 2024–2025',
+    subtitle: 'Historical Indian E-Commerce Sales Analysis (2024–2025)',
   },
   sales: {
     title: 'Sales Analytics',
